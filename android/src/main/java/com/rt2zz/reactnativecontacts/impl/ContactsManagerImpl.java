@@ -107,14 +107,18 @@ public class ContactsManagerImpl {
      * otherwise.
      */
     private void getAllContacts(final Promise promise) {
-        getExecutor().execute(() -> {
+    getExecutor().execute(() -> {
+        try {
             Context context = getReactApplicationContext();
             ContentResolver cr = context.getContentResolver();
             ContactsProvider contactsProvider = new ContactsProvider(cr);
             WritableArray contacts = contactsProvider.getContacts();
             promise.resolve(contacts);
-        });
-    }
+        } catch (RuntimeException e) {
+            promise.reject("E_CONTACTS_READ", e);
+        }
+    });
+}
 
     public void getCount(final Promise promise) {
         getExecutor().execute(() -> {
